@@ -1,4 +1,4 @@
-const CACHE = "oslava-shell-v5-20261026";
+const CACHE = "oslava-shell-v6-20261212";
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
@@ -52,4 +52,13 @@ self.addEventListener("fetch", (e) => {
           }),
       ),
     );
+});
+
+self.addEventListener("notificationclick", event => {
+  event.notification.close();
+  event.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(async clients => {
+    const client=clients.find(c=>c.url.startsWith(self.registration.scope));
+    if(client){await client.focus();client.postMessage({type:"oslava-route",route:event.notification.data?.route||"Inicio"});}
+    else await self.clients.openWindow(self.registration.scope);
+  }));
 });

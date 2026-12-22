@@ -1,13 +1,13 @@
 {
   "files": {
     "main.css": "/oslavaWeb/static/css/main.94bcd263.css",
-    "main.js": "/oslavaWeb/static/js/main.3fb83545.js",
+    "main.js": "/oslavaWeb/static/js/main.4238ceee.js",
     "index.html": "/oslavaWeb/index.html",
     "main.94bcd263.css.map": "/oslavaWeb/static/css/main.94bcd263.css.map",
-    "main.3fb83545.js.map": "/oslavaWeb/static/js/main.3fb83545.js.map"
+    "main.4238ceee.js.map": "/oslavaWeb/static/js/main.4238ceee.js.map"
   },
   "entrypoints": [
     "static/css/main.94bcd263.css",
-    "static/js/main.3fb83545.js"
+    "static/js/main.4238ceee.js"
   ]
 }

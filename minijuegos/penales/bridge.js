@@ -1,0 +1,11 @@
+(function(){
+ 'use strict';
+ const config=window.OSLAVA_PENALES_CONFIG||{};let hooks=null,player=clean(config.player),destroyed=false,pauseRequested=false;
+ let allowedOrigin=null;try{const candidate=config.parentOrigin||(window.parent!==window?document.referrer:'');const u=new URL(candidate);if(['http:','https:'].includes(u.protocol))allowedOrigin=u.origin}catch{}
+ function clean(value){const name=String(value?.displayName||value?.name||'Invitado').replace(/[\u0000-\u001f\u007f]/g,'').trim().slice(0,60)||'Invitado';return{uid:typeof value?.uid==='string'?value.uid.slice(0,128):null,displayName:name};}
+ function emit(type,payload={}){if(destroyed)return;const event={game:'oslava-penales',version:1,type,payload};window.dispatchEvent(new CustomEvent('oslava:penales',{detail:event}));try{if(typeof config.onEvent==='function')config.onEvent(event)}catch(error){console.error('Error en callback del contenedor',error)}try{if(typeof window.OslavaNative?.postMessage==='function')window.OslavaNative.postMessage(JSON.stringify(event))}catch(error){console.error('Error en puente nativo',error)}if(window.parent!==window&&allowedOrigin)window.parent.postMessage(event,allowedOrigin)}
+ const api={setPlayer(value){if(destroyed)return;const previous=player;player=clean(value);hooks?.player(player,previous);if(pauseRequested)hooks?.pause();return{...player}},getPlayer:()=>({...player}),pause:()=>{pauseRequested=true;hooks?.pause()},resume:()=>{pauseRequested=false;hooks?.resume()},restart:()=>hooks?.restart(),getState:()=>destroyed?{phase:'destroyed'}:hooks?.state()||{phase:'loading',player:{...player}},destroy(){if(destroyed)return;hooks?.destroy();window.removeEventListener('message',receive);destroyed=true;hooks=null}};
+ function receive(e){if(destroyed||!allowedOrigin||e.source!==window.parent||e.origin!==allowedOrigin)return;const m=e.data;if(!m||m.game!=='oslava-penales'||m.version!==1)return;if(m.type==='set-player')api.setPlayer(m.player);else if(m.type==='pause')api.pause();else if(m.type==='resume')api.resume();else if(m.type==='restart')api.restart();}
+ window.addEventListener('message',receive);window.OslavaPenales=api;
+ window.OslavaGameHost={config,bind(next){hooks=next;hooks.player(player,null);if(pauseRequested)hooks.pause();emit('ready',{player:{...player}})},emit};
+})();

@@ -1,4 +1,4 @@
-const CACHE = "oslava-shell-v9-20261212";
+const CACHE = "oslava-shell-v10-20261222";
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches
@@ -26,7 +26,7 @@ self.addEventListener("activate", (e) =>
 self.addEventListener("fetch", (e) => {
   const u = new URL(e.request.url);
   if (e.request.method !== "GET" || u.origin !== self.location.origin) return;
-  if (e.request.mode === "navigate")
+  if (e.request.mode === "navigate" && !u.pathname.includes("/minijuegos/"))
     e.respondWith(
       fetch(e.request)
         .then((r) => {

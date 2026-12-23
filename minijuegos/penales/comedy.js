@@ -5,9 +5,9 @@ class KeeperComedy{
  requestReturn(callback){if(!this.active||this.kind!=='idle')return;this.returning=true;this.returnAt=this.time;this.done=callback;this.scene.message('Dejá que guarde el vaso… ya vuelve al arco.');}
  stop(){this.returning=false;this.landed=false;this.active=false;this.kind=null;this.done=null;this.actor.setVisible(false).setAngle(0);this.shadow.setVisible(false);this.bottle.setVisible(false);this.scene.keeper?.setVisible(true);this.scene.keeperShadow?.setVisible(true);this.scene.striker?.setAngle(0)}
  finish(){const done=this.done;this.stop();done?.()}
- update(dt){if(!this.active)return;this.time+=dt;const t=this.time,post=153,walk=Math.floor(t*8)%2;
+ update(dt){if(!this.active)return;const before=this.time;this.time+=dt;const t=this.time,post=153,walk=Math.floor(t*8)%2;
   if(this.returning){const u=Math.min(1,(t-this.returnAt)/.8);this.pose(walk,Phaser.Math.Linear(post,this.scene.idleKeeperX(),u),358,true);if(u===1)this.finish();return}
-  if(this.kind==='beer'){
+  if(this.kind==='beer'){if(before<1.1&&t>=1.1)this.scene.gameAudio?.play('pour',.65);
    if(t<1.1)this.pose(walk,Phaser.Math.Linear(this.homeX,post,t/1.1),358);
    else if(t<2.2)this.pose(2,post,358);
    else if(t<3.3)this.pose(3,post,358);
@@ -15,7 +15,7 @@ class KeeperComedy{
    else this.finish();
   }else if(this.kind==='bottle'){
    this.pose(t<.5?4:t<1.5?5:0,this.homeX,358);
-   if(t>=.5){const u=Math.min(1,(t-.5)/.72),m=this.meta[16];this.bottle.setVisible(true).setOrigin(m.originX,.5).setScale((32+u*25)/m.bounds.height);this.bottle.setPosition(Phaser.Math.Linear(this.homeX+30,this.scene.striker.x-58,u),Phaser.Math.Linear(205,558,u)-Math.sin(u*Math.PI)*125).setRotation(u*9);if(u===1){const bounce=Math.abs(Math.sin((t-1.22)*18))*10*Math.exp(-(t-1.22)*5);this.bottle.y=558-bounce;this.bottle.setRotation(1.4);this.scene.striker.setAngle(Math.sin(t*30)*Math.max(0,2-(t-1.22)*5));if(!this.landed){this.scene.cameras.main.shake(90,.0015);this.landed=true}}}
+   if(t>=.5){const u=Math.min(1,(t-.5)/.72),m=this.meta[16];this.bottle.setVisible(true).setOrigin(m.originX,.5).setScale((32+u*25)/m.bounds.height);this.bottle.setPosition(Phaser.Math.Linear(this.homeX+30,this.scene.striker.x-58,u),Phaser.Math.Linear(205,558,u)-Math.sin(u*Math.PI)*125).setRotation(u*9);if(u===1){const bounce=Math.abs(Math.sin((t-1.22)*18))*10*Math.exp(-(t-1.22)*5);this.bottle.y=558-bounce;this.bottle.setRotation(1.4);this.scene.striker.setAngle(Math.sin(t*30)*Math.max(0,2-(t-1.22)*5));if(!this.landed){this.scene.gameAudio?.play('bottle',.6);this.scene.cameras.main.shake(90,.0015);this.landed=true}}}
    if(t>2.5){this.landed=false;this.finish()}
   }else if(this.kind==='idle'){
    if(t<1.1)this.pose(walk,Phaser.Math.Linear(this.homeX,post,t/1.1),358);

@@ -1,4 +1,4 @@
-const CACHE = "oslava-shell-v14-penales5-90s";
+const CACHE = "oslava-shell-v17-penales7-rachas";
 self.addEventListener("install", (e) => {
   e.waitUntil(
     caches

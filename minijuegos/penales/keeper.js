@@ -1,6 +1,6 @@
 (function(root){
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
- const levels={easy:{speed:7.1,reaction:.15,read:.48,error:.9},normal:{speed:10.6,reaction:.09,read:.74,error:.6},hard:{speed:11.4,reaction:.075,read:.86,error:.43}};
+ const levels={obstructed:{speed:6.2,reaction:.2,read:.2,error:1.1},easy:{speed:7.1,reaction:.15,read:.48,error:.9},normal:{speed:10.6,reaction:.09,read:.74,error:.6},hard:{speed:11.4,reaction:.075,read:.86,error:.43}};
  function progression(goals=0){const level=clamp(Math.floor(Number(goals)||0),0,8);return{level,speed:10.6+level*.55,reaction:.09-level*.00375,read:.74+level*.015,error:.6-level*.0225,movement:1+level*.08}}
  function idle(clock,history=[],goals=0){const cfg=progression(goals),recent=history.slice(-2);const bias=recent.length===2&&Math.sign(recent[0].x)===Math.sign(recent[1].x)?Math.sign(recent[0].x)*.22:0;return{x:clamp(Math.sin(clock*2.7*cfg.movement)*.72+Math.sin(clock*5.9*cfg.movement)*.16+bias,-1.05,1.05),y:1.03+Math.sin(clock*10*cfg.movement)*.035};}
  function plan(shot,{difficulty='normal',clock=0,history=[],goals=0}={},random=Math.random){
